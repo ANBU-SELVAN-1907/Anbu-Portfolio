@@ -1,0 +1,185 @@
+.evidence-dialog .evidence-preview:has(.evidence-zoom[aria-pressed="false"]) {
+  max-height: none;
+  overflow: clip;
+}
+.evidence-dialog .evidence-zoom[aria-pressed="false"] img {
+  max-height: 58svh;
+}
+.file-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 0 3px;
+  scrollbar-width: thin;
+}
+.file-strip button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 68px;
+  height: 48px;
+  border: 1px solid #8888;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.file-strip button[aria-pressed="true"] {
+  border: 2px solid var(--tint);
+  background: var(--deep);
+  color: white;
+}
+.file-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.file-strip span {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 0 4px;
+  background: #061523e0;
+  color: white;
+  font-size: 11px;
+  border-top-left-radius: 4px;
+}
+.evidence-dialog {
+  grid-template-columns: minmax(0, 1fr);
+  overscroll-behavior: contain;
+}
+.evidence-dialog [data-slot="dialog-title"] {
+  padding-right: 1.5rem;
+  text-wrap: balance;
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+.evidence-dialog [data-slot="dialog-description"] {
+  margin: 0;
+}
+.evidence-dialog .evidence-details a {
+  width: fit-content;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+}
+.evidence-dialog .evidence-preview[data-award="true"] {
+  max-height: none;
+}
+.evidence-deck {
+  min-width: 0;
+}
+.evidence-navigation {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.evidence-navigation button,
+.evidence-navigation select {
+  border: 1px solid #8886;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.evidence-navigation select {
+  padding: 0 10px;
+  text-overflow: ellipsis;
+}
+.evidence-navigation option {
+  background: white;
+  color: #12233b;
+}
+.evidence-navigation button {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+}
+.evidence-navigation button:hover {
+  background: #3d82f42b;
+}
+.evidence-dialog .evidence-preview {
+  position: relative;
+  overflow: auto;
+  max-height: 60svh;
+  overscroll-behavior: contain;
+}
+.evidence-dialog .resume-pdf-preview {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.evidence-dialog .resume-pdf-preview p,
+.evidence-caption {
+  font-size: 13px;
+  padding: 10px;
+  color: inherit;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.evidence-dialog .resume-pdf-pages canvas {
+  width: 100%;
+  height: auto;
+}
+.evidence-preview[data-award="true"] .resume-pdf-pages {
+  overflow: hidden;
+  aspect-ratio: 1.33;
+  justify-content: center;
+}
+.evidence-preview[data-award="true"] canvas {
+  flex: none;
+}
+.evidence-zoom {
+  display: block;
+  cursor: zoom-in;
+  width: 100%;
+  background: transparent;
+  min-height: 165px;
+  position: relative;
+}
+.evidence-zoom .spin {
+  position: absolute;
+  left: 48%;
+  top: 43%;
+}
+.evidence-zoom[aria-pressed="true"] {
+  cursor: zoom-out;
+  width: 185%;
+}
+.evidence-zoom[aria-pressed="true"] img {
+  max-height: none;
+}
+.evidence-dialog .evidence-details a.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 24px;
+  background: #183452;
+  color: white;
+  padding: 11px 18px;
+  font-size: 14px;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .evidence-preview {
+    animation: proof-fade 0.38s ease-out;
+  }
+}
+@keyframes proof-fade {
+  from {
+    opacity: 0.2;
+    transform: translateY(5px);
+  }
+}
+@media (max-width: 700px) {
+  .evidence-dialog .evidence-preview {
+    max-height: 50svh;
+  }
+  .evidence-navigation select {
+    font-size: 16px;
+  }
+}

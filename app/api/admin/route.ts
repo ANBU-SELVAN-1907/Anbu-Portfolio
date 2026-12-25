@@ -9,7 +9,7 @@ import {
   sameOrigin,
   jsonBody,
 } from "@/lib/server";
-import { contentSchema } from "@/lib/validation";
+import { contentSchema, storedContentSchema } from "@/lib/validation";
 const revision = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const id = z.string().uuid();
 const operation = z.discriminatedUnion("action", [
@@ -106,7 +106,7 @@ export async function POST(r: Request) {
       if (b.action === "restore") {
         const saved = await store.get("history", String(b.id));
         if (!saved) return response({ error: "Version not found." }, 404);
-        const restored = contentSchema.safeParse(
+        const restored = storedContentSchema.safeParse(
           JSON.parse(String(saved.payload)),
         );
         if (!restored.success)
@@ -131,9 +131,9 @@ export async function POST(r: Request) {
           ...(b.action === "publish"
             ? {
                 published: JSON.stringify({
-                  ...contentSchema.parse(JSON.parse(String(old.draft))),
+                  ...storedContentSchema.parse(JSON.parse(String(old.draft))),
                   settings: {
-                    ...contentSchema.parse(JSON.parse(String(old.draft)))
+                    ...storedContentSchema.parse(JSON.parse(String(old.draft)))
                       .settings,
                     lastUpdated: created.slice(0, 10),
                   },

@@ -1,17 +1,19 @@
+import styles from "./loading.module.css";
+
 export default function Loading() {
   return (
     <main
-      className="portfolio loading-page"
+      className={styles.page}
       aria-busy="true"
       aria-label="Loading portfolio"
     >
-      <span className="folio-wordmark">
-        anbu<span> / T</span>
+      <span className={styles.dial} aria-hidden>
+        <i />
+        <strong>
+          anbu<em> / T</em>
+        </strong>
       </span>
-      <div className="loading-track" aria-hidden />
-      <p className="mono" role="status">
-        Opening the next chapter…
-      </p>
+      <p role="status">Loading portfolio</p>
     </main>
   );
 }

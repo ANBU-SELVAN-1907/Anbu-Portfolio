@@ -49,7 +49,9 @@ export default function ResumePdfPreview({
       } catch {
         if (!cancelled)
           setStatus(
-            "PDF preview could not render. The verified download and text view remain available.",
+            label === "Resume PDF"
+              ? "PDF preview could not render. The verified download and text view remain available."
+              : "Preview unavailable. Open the original PDF to read it.",
           );
       }
     }

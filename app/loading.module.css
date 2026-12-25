@@ -1,0 +1,87 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 34px;
+  color: #edf4ff;
+  background: radial-gradient(ellipse closest-side, #183250, #0b1523);
+  overflow: hidden;
+}
+.dial {
+  display: grid;
+  place-items: center;
+  width: clamp(162px, 35vw, 246px);
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 50%;
+  border: 1px solid #9cdeff28;
+}
+.dial:before,
+.dial:after,
+.dial i {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 1px solid #b6eaff4d;
+  border-top-color: #a1e5ff;
+  animation: orbit 2.2s linear infinite;
+}
+.dial:after {
+  inset: -6%;
+  border: 1px dashed #b6eaff50;
+  animation-duration: 18s;
+}
+.dial i {
+  inset: 0;
+  border: 0;
+  animation-duration: 1.65s;
+  animation-direction: reverse;
+}
+.dial i:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff8953;
+  box-shadow: 0 0 18px #ff8953;
+}
+.dial strong {
+  font:
+    bold clamp(28px, 5vw, 48px)/1 Arial,
+    sans-serif;
+  letter-spacing: -0.07em;
+  animation: breathe 1.5s ease-in-out infinite alternate;
+}
+.dial em {
+  font-style: normal;
+  color: #ff8953;
+}
+.page p {
+  font: 11px/1.5 monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #b3d3ee;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes breathe {
+  from {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *:before,
+  .page *:after {
+    animation: none;
+  }
+}

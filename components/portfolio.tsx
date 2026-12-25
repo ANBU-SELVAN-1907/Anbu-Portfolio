@@ -38,6 +38,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { normalizeContent } from "@/lib/editorial";
+import SectionDock from "./section-dock";
 import type { Content, Entry } from "@/lib/content";
 import PortraitStage from "./portrait-stage";
 import SystemLab from "./system-lab";
@@ -47,7 +48,9 @@ import FlippingWord from "./flipping-word";
 import VelocityScroll from "./velocity-scroll";
 import AiGuide from "./ai-guide";
 import CollectionSurfer from "./collection-surfer";
-import AchievementGallery from "./achievement-gallery";
+import AchievementGallery, { AboutCredentials } from "./achievement-gallery";
+import ChapterEffects from "./chapter-effects";
+import "./chapters.css";
 import LiveBackground from "./live-background";
 import ScrollStory from "./scroll-story";
 import EvidenceViewer from "./evidence-viewer";
@@ -63,6 +66,9 @@ export default function Portfolio({
   const c = normalizeContent(content),
     p = c.profile,
     s = c.settings;
+  const certificates = c.sections.certifications ? c.certifications.filter(x => x.visible) : [];
+  const archive = c.sections.gallery ? (c.gallery ?? []).filter(x => x.visible) : [];
+  const credentialsInAbout = c.sections.about && s.aboutSpotlight === "on";
   const [menu, setMenu] = useState(false),
     [evidence, setEvidence] = useState<Entry | null>(null),
     [introActive, setIntroActive] = useState(s.introEnabled === "on"),
@@ -82,26 +88,23 @@ export default function Portfolio({
     (active: boolean) => setIntroActive(active),
     [],
   );
+  const credentialView = certificates.length > 0 && (
+    <section id="credentials" aria-label="Certifications" className={credentialsInAbout?"about-certifications":"folio-section credentials-story"}>
+      {!credentialsInAbout && <>
+        <div className="chapter-bar"><span>{s.credentialLabel}</span></div>
+        <div className="section-title"><h2>{s.credentialTitle}</h2><p>{s.credentialNote}</p></div>
+      </>}
+      <AboutCredentials entries={certificates} settings={s} open={setEvidence} />
+    </section>
+  );
   const navigation = [
     { id: "home", label: "Intro", show: true },
     { id: "work", label: "Work", show: c.sections.projects },
     { id: "about", label: "About", show: c.sections.about },
-    {
-      id: "experience",
-      label: "Journey",
-      show: c.sections.experience || c.sections.education,
-    },
-    {
-      id: "credentials",
-      label: "Credentials",
-      show:
-        c.sections.certifications && c.certifications.some((x) => x.visible),
-    },
-    {
-      id: "gallery",
-      label: "Gallery",
-      show: c.sections.gallery && (c.gallery?.some((x) => x.visible) ?? false),
-    },
+    ...(credentialsInAbout ? [{ id:"credentials", label:"Certs",show:!!certificates.length }] : []),
+    {id:"experience",label:"Journey",show:c.sections.experience || c.sections.education},
+    ...(!credentialsInAbout ? [{ id:"credentials", label:"Certs",show:!!certificates.length }] : []),
+    {id:"awards",label:"Awards",show:!!archive.length},
     { id: "contact", label: "Contact", show: c.sections.contact },
   ].filter((n) => n.show);
   useEffect(() => {
@@ -230,15 +233,15 @@ export default function Portfolio({
         title: x.title,
         detail: x.subtitle,
         id: "credentials",
-        entry: null,
+        entry: x,
       })),
-    ...(c.sections.gallery ? c.gallery || [] : [])
+    ...archive
       .filter((x) => x.visible)
       .map((x) => ({
         title: x.title,
         detail: x.subtitle + " " + x.tags,
-        id: "gallery",
-        entry: null,
+        id: "awards",
+        entry: x,
       })),
     ...(c.sections.customSections ? c.customSections || [] : [])
       .filter((x) => x.visible)
@@ -434,6 +437,7 @@ export default function Portfolio({
             ))}
         </div>
       </VelocityScroll>
+      <ChapterEffects enabled={s.motion === "on"} reveal={s.chapterMotion === "on"} depth={s.depthEffects === "on"} />
       {c.sections.projects && (
         <section id="work" className="folio-section work-story">
           <div className="chapter-bar">
@@ -506,6 +510,7 @@ export default function Portfolio({
               </div>
             </div>
           </div>
+          {credentialsInAbout && credentialView}
         </section>
       )}
       {c.sections.skills && (
@@ -632,64 +637,19 @@ export default function Portfolio({
           </div>
         </section>
       )}
-      {c.sections.certifications && c.certifications.some((x) => x.visible) && (
-        <section id="credentials" className="folio-section credentials-story">
+      {!credentialsInAbout && credentialView}
+      {archive.length > 0 && (
+        <section id="awards" className="folio-section gallery-story" style={{"--glow":s.galleryColor} as CSSProperties}>
+          <span id="gallery" aria-hidden />
           <div className="chapter-bar">
-            <span>{s.credentialLabel}</span>
-            <a href={p.linkedin} target="_blank" rel="noreferrer">
-              PROFILE ↗
-            </a>
+            <span>{s.galleryLabel}</span>
+            <span>{String(archive.length).padStart(2,"0")} / {archive.length===1?"ENTRY":"ENTRIES"}</span>
           </div>
-          <div className="section-title v2-reveal">
-            <h2>{s.credentialTitle}</h2>
-            <p>{s.credentialNote}</p>
-          </div>
-          <div className="credentials-grid">
-            {c.certifications
-              .filter((x) => x.visible)
-              .map((x, i) => (
-                <article className="credential v2-reveal" key={x.id}>
-                  <div className="credential-head">
-                    <span className="credential-index">
-                      /{String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span>{x.subtitle}</span>
-                    <ArrowUpRight size={20} />
-                  </div>
-                  <h3>
-                    <button
-                      className="credential-open"
-                      onClick={() => setEvidence(x)}
-                    >
-                      {x.title}
-                    </button>
-                  </h3>
-                  <p>{x.description}</p>
-                  <div className="credential-foot">
-                    <span>{x.period}</span>
-                    <button
-                      className="underlink"
-                      onClick={() => setEvidence(x)}
-                    >
-                      View certificate <ImageIcon size={15} />
-                    </button>
-                  </div>
-                </article>
-              ))}
-          </div>
-        </section>
-      )}
-      {c.sections.gallery && c.gallery?.some((x) => x.visible) && (
-        <section id="gallery" className="folio-section gallery-story">
-          <div className="chapter-bar">
-            <span>07 / THE PROOF OF PROGRESS</span>
-            <span>ACHIEVEMENTS ARCHIVE</span>
-          </div>
-          <div className="section-title v2-reveal">
+          <div className="section-title">
             <h2>{s.galleryTitle}</h2>
             <p>{s.galleryNote}</p>
           </div>
-          <AchievementGallery entries={c.gallery.filter((x) => x.visible)} />
+          <AchievementGallery entries={archive} settings={s} open={setEvidence} />
         </section>
       )}
       {c.sections.customSections &&
@@ -864,19 +824,7 @@ export default function Portfolio({
           Studio <ArrowUpRight size={14} />
         </a>
       </footer>
-      <nav className="magnetic-dock" aria-label="Section navigation">
-        {navigation.map((n) => (
-          <Magnetic key={n.id}>
-            <a
-              href={`#${n.id}`}
-              className={chapter === n.id ? "active" : ""}
-              aria-current={chapter === n.id ? "location" : undefined}
-            >
-              <span>{n.label}</span>
-            </a>
-          </Magnetic>
-        ))}
-      </nav>
+      <SectionDock links={navigation} active={chapter} motion={s.motion==="on" && s.dockMotion==="on"} />
       <div className="floating-tools">
         {scrolled && (
           <button
@@ -935,7 +883,7 @@ export default function Portfolio({
             Find something
           </DialogTitle>
           <DialogDescription>
-            Search projects, skills, credentials, achievements, and chapters.
+            Search projects, skills, certifications, awards, and chapters.
           </DialogDescription>
           <input
             className="search-input"
@@ -951,7 +899,8 @@ export default function Portfolio({
                 onClick={() => {
                   setSearch(false);
                   setQuery("");
-                  if (r.entry) setSelected(r.entry);
+                  if (r.entry && (r.id === "credentials" || r.id === "awards")) setEvidence(r.entry);
+                  else if (r.entry) setSelected(r.entry);
                   else location.hash = r.id;
                 }}
               >

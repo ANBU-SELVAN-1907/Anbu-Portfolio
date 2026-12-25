@@ -53,6 +53,7 @@ import {
   Upload,
 } from "lucide-react";
 import StoragePanel from "./storage-panel";
+import EvidenceEditor from "./evidence-editor";
 import { MAX_MEDIA_BYTES, MEDIA_ACCEPT, mediaType } from "@/lib/media";
 import { entry, type Content } from "@/lib/content";
 import { contentSchema } from "@/lib/validation";
@@ -114,7 +115,7 @@ const groups = [
   ["testimonials", "Testimonials", Quote],
   ["certifications", "Certifications", Award],
   ["faq", "Frequently asked questions", MessageSquare],
-  ["gallery", "Achievements gallery", Award],
+  ["gallery", "Awards & honors", Award],
   ["customSections", "Custom chapters", Layers],
   ["media", "Media library", Folder],
   ["inbox", "Contact inbox", MessageSquare],
@@ -197,12 +198,21 @@ Object.assign(labels, {
   introMiddle: "Intro middle saying",
   introFinal: "Intro closing line",
   introFrames: "Ordered intro frames (one URL per line)",
-  media: "Supporting proof (image or PDF)",
+  media: "Primary file (PDF, image or video)",
   credentialId: "Credential ID",
   issued: "Issued date",
   expires: "Expiry date (optional)",
-  galleryTitle: "Gallery headline",
-  galleryNote: "Gallery introduction",
+  galleryTitle: "Awards headline",
+  galleryLabel: "Awards chapter label",
+  spotlightTitle: "About · title ({issuer} changes with the selected theme)",
+  spotlightNote: "About · featured credentials introduction",
+  galleryColor: "Awards light and particle color",
+  aboutSpotlight: "Place certificates in About instead of a standalone section",
+  dockMotion: "Floating dock magnification",
+  galleryParticles: "Interactive award particles",
+  depthEffects: "3D tilt and reflections",
+  chapterMotion: "Chapter entrance animations",
+  galleryNote: "Awards introduction",
 });
 const collectionFields: Record<Collection, string[]> = {
   projects: [
@@ -231,6 +241,7 @@ const collectionFields: Record<Collection, string[]> = {
   education: ["title", "subtitle", "period", "description", "tags", "link"],
   testimonials: ["title", "subtitle", "description"],
   certifications: [
+    "image",
     "media",
     "credentialId",
     "issued",
@@ -245,9 +256,6 @@ const collectionFields: Record<Collection, string[]> = {
   faq: ["title", "description"],
   gallery: [
     "media",
-    "credentialId",
-    "issued",
-    "expires",
     "title",
     "subtitle",
     "period",
@@ -682,7 +690,17 @@ export default function Studio({ email }: { email: string }) {
         className={longFields.includes(key) ? "field wide" : "field"}
         key={key}
       >
-        <span>{labels[key] || key}</span>
+        <span>
+          {key === "image" && (tab === "gallery" || tab === "certifications")
+            ? "Cover / thumbnail image"
+            : key === "subtitle" && tab === "gallery"
+              ? "Event / organization"
+              : key === "subtitle" && tab === "certifications"
+                ? "Issuer"
+                : key === "period" && tab === "gallery"
+                  ? "Date / year"
+                  : labels[key] || key}
+        </span>
         {["defaultTheme", "visualTheme"].includes(key) ||
         (key === "tags" && tab === "customSections") ? (
           <select
@@ -730,7 +748,7 @@ export default function Studio({ email }: { email: string }) {
                 setPicker(() => onChange);
               }}
             >
-              Choose uploaded file
+              Upload or choose a file
             </button>
           </div>
         )}
@@ -744,6 +762,13 @@ export default function Studio({ email }: { email: string }) {
   const collection = (name: Collection) =>
     draft && (
       <>
+        {(name === "gallery" || name === "certifications") && (
+          <p className="muted">
+            {name === "gallery"
+              ? "Add hackathon wins, awards, honors and prizes here. Upload the primary file, choose a cover and add supporting media."
+              : "Each visible certificate appears once, grouped by issuer. Select a file from your library or upload the original."}
+          </p>
+        )}
         <div className="editor-intro">
           <p>
             Add, edit, reorder, or hide entries. Changes stay in your draft
@@ -756,7 +781,13 @@ export default function Studio({ email }: { email: string }) {
               (name === "customSections" ? 20 : 100)
             }
             onClick={() => {
-              const next = entry({ title: "New " + name.replace(/s$/, "") });
+              const next = entry({
+                title:
+                  name === "gallery"
+                    ? "New award"
+                    : "New " + name.replace(/s$/, ""),
+                ...(name === "gallery" ? { awardType: "Award" as const } : {}),
+              });
               change({ ...draft, [name]: [...(draft[name] || []), next] });
               setOpenEntry(next.id);
               setEntryQuery("");
@@ -853,27 +884,29 @@ export default function Studio({ email }: { email: string }) {
                   >
                     <ArrowDown size={17} />
                   </button>
-                  <button
-                    aria-label={"Duplicate " + (x.title || "entry")}
-                    disabled={
-                      (draft[name]?.length || 0) >=
-                      (name === "customSections" ? 20 : 100)
-                    }
-                    onClick={() => {
-                      const next = {
-                        ...x,
-                        id: crypto.randomUUID(),
-                        title: x.title + " copy",
-                      };
-                      const items = [...(draft[name] || [])];
-                      items.splice(i + 1, 0, next);
-                      change({ ...draft, [name]: items });
-                      setOpenEntry(next.id);
-                      setEntryLimit(items.length);
-                    }}
-                  >
-                    <Copy size={16} />
-                  </button>
+                  {name !== "gallery" && name !== "certifications" && (
+                    <button
+                      aria-label={"Duplicate " + (x.title || "entry")}
+                      disabled={
+                        (draft[name]?.length || 0) >=
+                        (name === "customSections" ? 20 : 100)
+                      }
+                      onClick={() => {
+                        const next = {
+                          ...x,
+                          id: crypto.randomUUID(),
+                          title: x.title + " copy",
+                        };
+                        const items = [...(draft[name] || [])];
+                        items.splice(i + 1, 0, next);
+                        change({ ...draft, [name]: items });
+                        setOpenEntry(next.id);
+                        setEntryLimit(items.length);
+                      }}
+                    >
+                      <Copy size={16} />
+                    </button>
+                  )}
                   <button
                     aria-label="Delete entry"
                     onClick={() =>
@@ -909,6 +942,29 @@ export default function Studio({ email }: { email: string }) {
                         }),
                       ),
                     )}
+                  {(name === "gallery" || name === "certifications") && (
+                    <EvidenceEditor
+                      key={x.id}
+                      item={x}
+                      gallery={name === "gallery"}
+                      busy={busy}
+                      media={data?.media ?? []}
+                      upload={upload}
+                      act={act}
+                      choose={(fn) => {
+                        setPickerKind("proof");
+                        setPicker(() => fn);
+                      }}
+                      patch={(edits) =>
+                        change({
+                          ...draft,
+                          [name]: (draft[name] ?? []).map((a) =>
+                            a.id === x.id ? { ...a, ...edits } : a,
+                          ),
+                        })
+                      }
+                    />
+                  )}
                 </div>
               )}
             </article>
@@ -1425,7 +1481,7 @@ export default function Studio({ email }: { email: string }) {
                           })
                         }
                       />
-                      {k}
+                      {k === "gallery" ? "Awards & honors" : k}
                     </label>
                   ))}
                 </div>
@@ -1440,6 +1496,11 @@ export default function Studio({ email }: { email: string }) {
                       "chatbot",
                       "privacyNotice",
                       "liveBackground",
+                      "galleryParticles",
+                      "dockMotion",
+                      "depthEffects",
+                      "chapterMotion",
+                      "aboutSpotlight",
                       "builder",
                     ].includes(k) ? (
                       <label className="switch-label" key={k}>

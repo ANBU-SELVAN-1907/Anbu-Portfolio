@@ -52,9 +52,90 @@ await compile("firebase-server", {
 });
 const load = (name) => import(pathToFileURL(path.join(out, `${name}.mjs`)));
 const { published, snapshot } = await load("firebase-server");
-const { newEditorialContent } = await load("editorial");
+const { newEditorialContent, normalizeContent } = await load("editorial");
 const backend = await load("firebase");
 const fallback = newEditorialContent();
+await compile("public-media");
+await compile("validation", { '"./editorial"': '"./editorial.mjs"' });
+const { isPublishedMedia } = await load("public-media");
+const { contentSchema } = await load("validation");
+assert.equal(fallback.gallery.length, 1);
+assert.equal(fallback.gallery[0].awardType, "Hackathon");
+assert.equal(fallback.gallery[0].media, "");
+assert(
+  !fallback.certifications.some((x) => x.image.startsWith("/certificates/")),
+);
+const copy = structuredClone(fallback);
+const original = copy.certifications.find((x) => x.id === "aws-genai");
+copy.gallery.push({
+  ...original,
+  id: "gallery-aws-genai",
+  media: "/api/media/proof",
+});
+assert(!contentSchema.safeParse(copy).success);
+const split = normalizeContent(copy);
+assert.equal(split.gallery.length, 1);
+assert.equal(
+  split.certifications.find((x) => x.id === original.id).media,
+  "/api/media/proof",
+);
+assert.deepEqual(split, normalizeContent(split));
+const hidden = structuredClone(copy);
+hidden.gallery[1].visible = false;
+assert(!isPublishedMedia(normalizeContent(hidden), "proof"));
+const legacy = structuredClone(fallback);
+delete legacy.spotlightVersion;
+legacy.certifications = legacy.certifications.slice(1);
+legacy.certifications[0].image = "/api/media/existing";
+const upgraded = normalizeContent(legacy);
+assert.equal(
+  upgraded.certifications.filter((x) => x.featureAbout && x.subtitle === "SAP")
+    .length,
+  3,
+);
+await compile("issuer");
+const { issuerOf } = await load("issuer");
+for (const [subtitle, key] of [
+  ["SAP", "sap"],
+  ["Anthropic", "claude"],
+  ["Claude", "claude"],
+  ["Amazon Web Services", "aws"],
+  ["Google Cloud", "google"],
+  ["Oracle University", "oracle"],
+  ["IBM SkillsBuild", "ibm"],
+  ["Other", "neutral"],
+]) {
+  const sample = {
+    ...upgraded.certifications[0],
+    title: "Credential",
+    tags: "",
+    subtitle,
+  };
+  assert.equal(issuerOf(sample), key);
+  assert.equal(issuerOf({ ...sample, issuerTheme: "neutral" }), "neutral");
+  assert(
+    contentSchema.safeParse({
+      ...upgraded,
+      certifications: [{ ...sample, issuerTheme: key }],
+    }).success,
+  );
+}
+assert.equal(upgraded.certifications[1].image, "/api/media/existing");
+assert.equal(upgraded.gallery.filter((x) => x.id === "hacksprint").length, 1);
+const award = upgraded.gallery[0];
+award.attachments = [{ url: "/api/media/support", caption: "Team photo" }];
+assert(contentSchema.safeParse(upgraded).success);
+assert(isPublishedMedia(upgraded, "support"));
+award.visible = false;
+assert(!isPublishedMedia(upgraded, "support"));
+award.visible = true;
+upgraded.sections.gallery = false;
+assert(!isPublishedMedia(upgraded, "support"));
+award.attachments[0].url = "javascript:alert(1)";
+assert(!contentSchema.safeParse(upgraded).success);
+upgraded.gallery.shift();
+upgraded.certifications.shift();
+assert.deepEqual(normalizeContent(upgraded), upgraded);
 const errors = [];
 const originalLog = console.error;
 console.error = (...args) => errors.push(args);

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { editorialSettings } from "./editorial";
+import { editorialSettings, sameRecord } from "./editorial";
 const text = z.string().max(10000);
 const url = z
   .string()
@@ -36,6 +36,39 @@ const item = z
     credentialId: text.default(""),
     issued: text.default(""),
     expires: text.default(""),
+    featureAbout: z.boolean().optional(),
+    issuerTheme: z
+      .enum([
+        "auto",
+        "sap",
+        "claude",
+        "google",
+        "oracle",
+        "ibm",
+        "aws",
+        "neutral",
+      ])
+      .optional(),
+    awardType: z.enum(["Hackathon", "Award", "Honor", "Prize"]).optional(),
+    featureGallery: z.boolean().optional(),
+    award: z.string().max(3).optional(),
+    coverTitle: z.string().max(40).optional(),
+    attachments: z
+      .array(
+        z
+          .object({
+            url: url.refine(Boolean, "Select a file."),
+            caption: z.string().max(160),
+            kind: z.enum(["image", "video", "pdf", "file"]).optional(),
+          })
+          .strict(),
+      )
+      .max(20)
+      .refine(
+        (files) => new Set(files.map((f) => f.url)).size === files.length,
+        "Each supporting file must be unique.",
+      )
+      .optional(),
   })
   .strict();
 const list = z
@@ -46,8 +79,9 @@ const list = z
     "Entry IDs must be unique.",
   );
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
-export const contentSchema = z
+export const storedContentSchema = z
   .object({
+    spotlightVersion: z.literal(1).optional(),
     profile: z
       .object({
         name: text,
@@ -132,6 +166,15 @@ export const contentSchema = z
         builder: z.enum(["on", "off"]).default("on"),
         galleryTitle: text.default(editorialSettings.galleryTitle),
         galleryNote: text.default(editorialSettings.galleryNote),
+        galleryLabel: text.default(editorialSettings.galleryLabel),
+        spotlightTitle: text.default(editorialSettings.spotlightTitle),
+        spotlightNote: text.default(editorialSettings.spotlightNote),
+        galleryColor: color.default(editorialSettings.galleryColor),
+        galleryParticles: z.enum(["on", "off"]).default("on"),
+        dockMotion: z.enum(["on", "off"]).default("on"),
+        depthEffects: z.enum(["on", "off"]).default("on"),
+        chapterMotion: z.enum(["on", "off"]).default("on"),
+        aboutSpotlight: z.enum(["on", "off"]).default("on"),
         paperColor: color.default(editorialSettings.paperColor),
         inkColor: color.default(editorialSettings.inkColor),
         oliveColor: color.default(editorialSettings.oliveColor),
@@ -173,3 +216,21 @@ export const contentSchema = z
       .strict(),
   })
   .strict();
+// Old revisions can contain the original gallery mirrors. Enforce uniqueness on new saves.
+export const contentSchema = storedContentSchema.superRefine((c, ctx) => {
+  const seen: typeof c.certifications = [];
+  for (const key of ["certifications", "gallery"] as const) {
+    (c[key] ?? []).forEach((item, i) => {
+      if (seen.some((x) => sameRecord(x, item)))
+        ctx.addIssue({
+          code: "custom",
+          path: [key, i, "title"],
+          message:
+            "Duplicate entry: " +
+            item.title +
+            ". Edit the existing entry or specify a different title or period.",
+        });
+      seen.push(item);
+    });
+  }
+});

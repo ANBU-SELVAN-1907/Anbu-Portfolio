@@ -16,8 +16,20 @@ export type Entry = {
   credentialId?: string;
   issued?: string;
   expires?: string;
+  featureAbout?: boolean;
+  issuerTheme?: "auto" | import("./issuer").Issuer;
+  featureGallery?: boolean;
+  awardType?: "Hackathon" | "Award" | "Honor" | "Prize";
+  award?: string;
+  coverTitle?: string;
+  attachments?: {
+    url: string;
+    caption: string;
+    kind?: "image" | "video" | "pdf" | "file";
+  }[];
 };
 export type Content = {
+  spotlightVersion?: 1;
   profile: Record<string, string>;
   sections: Record<string, boolean>;
   projects: Entry[];

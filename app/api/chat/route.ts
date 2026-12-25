@@ -65,10 +65,15 @@ export async function POST(r: Request) {
       );
     const publicEntries = (
       name:
-        "projects" | "skills" | "experience" | "education" | "certifications",
+        | "projects"
+        | "skills"
+        | "experience"
+        | "education"
+        | "certifications"
+        | "gallery",
     ) =>
       c.sections[name]
-        ? c[name]
+        ? (c[name] ?? [])
             .filter((x) => x.visible)
             .map(
               ({
@@ -113,6 +118,7 @@ export async function POST(r: Request) {
       experience: publicEntries("experience"),
       education: publicEntries("education"),
       certifications: publicEntries("certifications"),
+      awards: publicEntries("gallery"),
     };
     const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     if (!/^[a-zA-Z0-9._-]+$/.test(model))
