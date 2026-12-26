@@ -74,7 +74,7 @@ export const resumeSchema = z
         accent: z.enum(["black", "navy", "slate"]).default("black"),
       })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict()
   .superRefine((r, ctx) => {

@@ -1,5 +1,6 @@
 import { entry, initialContent, type Content, type Entry } from "./content";
 import { originalHeroFrames } from "./hero-story";
+import { issuerOf } from "./issuer";
 
 // Content defaults are versioned separately from presentation. Existing edits survive.
 export const editorialSettings = {
@@ -283,8 +284,24 @@ function spotlightContent(c: Content) {
       );
     }
   }
+  // Seed the reported credential once, without inventing a course or attaching evidence.
+  // Include hidden entries in the check so a hidden certificate stays hidden.
+  if (
+    c.spotlightVersion !== 2 &&
+    certifications.length < 100 &&
+    !certifications.some((x) => x.id === "anthropic-claude" || issuerOf(x) === "claude" ||
+      /\b(anthropic|claude)\b/i.test(x.title + " " + x.subtitle))
+  ) {
+    certifications.push(entry({
+      id: "anthropic-claude",
+      title: "Claude certification",
+      subtitle: "Anthropic",
+      tags: "Claude, Anthropic",
+      issuerTheme: "claude",
+    }));
+  }
   for (const x of certifications) x.featureAbout ??= true;
-  return { certifications, gallery, spotlightVersion: 1 as const };
+  return { certifications, gallery, spotlightVersion: 2 as const };
 }
 export const starterFaq = [
   entry({

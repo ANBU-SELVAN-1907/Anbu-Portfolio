@@ -42,7 +42,9 @@ await compile("lib/firebase.ts", "firebase.mjs", {
   '"./media"': '"./media-limits.mjs"',
 });
 await compile("lib/content.ts", "content.mjs");
+await compile("lib/issuer.ts", "issuer.mjs");
 await compile("lib/editorial.ts", "editorial.mjs", {
+  '"./issuer"': '"./issuer.mjs"',
   '"./content"': '"./content.mjs"',
   '"./hero-story"': '"./hero-story.mjs"',
 });

@@ -29,7 +29,7 @@ export type Entry = {
   }[];
 };
 export type Content = {
-  spotlightVersion?: 1;
+  spotlightVersion?: 1 | 2;
   profile: Record<string, string>;
   sections: Record<string, boolean>;
   projects: Entry[];

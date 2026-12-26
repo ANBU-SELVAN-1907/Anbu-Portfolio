@@ -188,7 +188,7 @@ export function AboutCredentials({ entries, settings, open }: Props) {
           >
             <span className="spotlight-print" data-tilt>
               <span className="proof-code mono">
-                {number(i + 1)} / {item.subtitle}
+                {number(i + 1)} / {item.subtitle || name}
               </span>
               <span className="spotlight-orbit" aria-hidden />
               <Artwork item={item} badge key={item.image + item.media} />

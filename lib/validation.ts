@@ -81,7 +81,7 @@ const list = z
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 export const storedContentSchema = z
   .object({
-    spotlightVersion: z.literal(1).optional(),
+    spotlightVersion: z.union([z.literal(1), z.literal(2)]).optional(),
     profile: z
       .object({
         name: text,

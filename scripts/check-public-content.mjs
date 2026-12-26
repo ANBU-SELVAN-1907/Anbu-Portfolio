@@ -22,7 +22,9 @@ async function compile(name, replacements = {}) {
 }
 await compile("hero-story");
 await compile("content");
+await compile("issuer");
 await compile("editorial", {
+  '"./issuer"': '"./issuer.mjs"',
   '"./content"': '"./content.mjs"',
   '"./hero-story"': '"./hero-story.mjs"',
 });
@@ -93,8 +95,20 @@ assert.equal(
     .length,
   3,
 );
-await compile("issuer");
 const { issuerOf } = await load("issuer");
+const isClaude = (item) => issuerOf(item) === "claude";
+assert.equal(fallback.certifications.filter(isClaude).length, 1);
+const beforeClaude = structuredClone(fallback);
+beforeClaude.certifications = beforeClaude.certifications.filter(x => !isClaude(x));
+assert(!normalizeContent(beforeClaude).certifications.some(isClaude));
+beforeClaude.spotlightVersion = 1;
+const migrated = normalizeContent(beforeClaude);
+assert.equal(migrated.certifications.filter(isClaude).length,1);
+assert(contentSchema.safeParse(migrated).success);
+const hiddenClaude = {...migrated.certifications.find(isClaude), id:"uploaded", visible:false,media:"/api/media/claude"};
+beforeClaude.certifications.push(hiddenClaude);
+assert.deepEqual(normalizeContent(beforeClaude).certifications.filter(isClaude),[hiddenClaude]);
+assert(!isPublishedMedia(normalizeContent(beforeClaude),"claude"));
 for (const [subtitle, key] of [
   ["SAP", "sap"],
   ["Anthropic", "claude"],
