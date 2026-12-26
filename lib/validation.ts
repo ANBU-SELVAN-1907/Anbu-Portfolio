@@ -17,8 +17,25 @@ const url = z
       })(),
     "Use an HTTPS URL or a local media path.",
   );
+const album = z
+  .array(
+    z
+      .object({
+        url: url.refine(Boolean, "Select a gallery file."),
+        caption: z.string().max(160),
+        kind: z.enum(["image", "video", "pdf"]),
+        poster: url.optional(),
+      })
+      .strict(),
+  )
+  .max(60)
+  .refine(
+    (files) => new Set(files.map((file) => file.url)).size === files.length,
+    "Use each file only once per gallery.",
+  );
 const item = z
   .object({
+    album: album.optional(),
     id: z.string().min(1).max(100),
     title: text,
     subtitle: text,
@@ -81,6 +98,24 @@ const list = z
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 export const storedContentSchema = z
   .object({
+    albums: z
+      .partialRecord(
+        z.enum([
+          "about",
+          "projects",
+          "skills",
+          "experience",
+          "education",
+          "certifications",
+          "gallery",
+          "testimonials",
+          "faq",
+          "contact",
+          "builder",
+        ]),
+        album,
+      )
+      .optional(),
     spotlightVersion: z.union([z.literal(1), z.literal(2)]).optional(),
     profile: z
       .object({
@@ -162,6 +197,7 @@ export const storedContentSchema = z
         visualTheme: z
           .enum(["editorial", "noir", "aurora"])
           .default("editorial"),
+        chapterPalette: z.enum(["custom", "travertine", "oxblood", "nacre"]).optional(),
         liveBackground: z.enum(["on", "off"]).default("on"),
         builder: z.enum(["on", "off"]).default("on"),
         galleryTitle: text.default(editorialSettings.galleryTitle),

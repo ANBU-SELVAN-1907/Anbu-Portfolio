@@ -1,0 +1,255 @@
+.portfolio .folio-section.gallery-story {
+  background: var(--archive-paper, #090b0e);
+  color: #f7f6f1;
+}
+.gallery-story .section-title p,
+.gallery-story .archive-tools label {
+  color: #cccac4;
+}
+.reel-stage {
+  position: relative;
+  border-block: 1px solid #ffffff24;
+  min-width: 0;
+}
+.award-reel {
+  container-type: inline-size;
+  width: 100%;
+  height: clamp(470px, 83svh, 920px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 52% 71%,
+    color-mix(in srgb, var(--glow) 8%, transparent),
+    transparent 66%
+  );
+}
+.award-reel:after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(
+    to bottom,
+    var(--archive-paper, #090b0e),
+    transparent 13%,
+    transparent 89%,
+    var(--archive-paper, #090b0e)
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+.award-reel .proof-particles {
+  inset: 0;
+  opacity: 0.36;
+  pointer-events: none;
+}
+.reel-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.reel-fallback {
+  position: absolute;
+  inset: 13% 26% 26%;
+  display: grid;
+  place-items: center;
+}
+.reel-fallback > * {
+  max-height: 100%;
+  max-width: 100%;
+}
+.award-reel[data-drawn="true"] .reel-fallback {
+  display: none;
+}
+.reel-window {
+  height: clamp(64px, 10cqw, 22%);
+  width: 80%;
+  position: absolute;
+  left: 11%;
+  top: calc(64% + var(--drift, 0) * 40% - var(--expand, 0) * 46%);
+  transform: translateY(-50%) scale(calc(1 - var(--expand, 0) * 0.41));
+  transform-origin: 55% center;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: normal;
+}
+.reel-window span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  letter-spacing: -0.072em;
+  color: #fffdfa;
+  font:
+    500 9cqw/0.92 "Space Grotesk",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.072em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 26px #0808084d;
+}
+.reel-number {
+  position: absolute;
+  top: calc(64% + var(--drift, 0) * 40%);
+  left: 0;
+  font: 500 clamp(9px, 1cqw, 14px) monospace;
+  color: #f9f7ef;
+  z-index: 2;
+  letter-spacing: -0.06em;
+  width: 9%;
+  text-align: right;
+  padding-bottom: 0.6em;
+  transform: translateY(-50%);
+  border-bottom: 1px solid #ffffffbf;
+  opacity: calc(1 - var(--expand, 0));
+}
+.archive button.reel-target {
+  position: absolute;
+  z-index: 4;
+  inset: 14% 16% 22% 11%;
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+  border-radius: 9%;
+}
+.reel-target span {
+  position: absolute;
+  top: 8%;
+  right: -1%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #161616;
+  background: #f8f6f0;
+  border-radius: 50%;
+  transform: scale(0.65);
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    transform 0.45s var(--glide);
+}
+.reel-target:is(:hover, :focus-visible) span {
+  transform: scale(1);
+  opacity: calc(1 - var(--expand, 0));
+}
+.reel-notches {
+  display: grid;
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  opacity: calc(1 - var(--expand, 0));
+}
+.archive .reel-notches button {
+  width: 42px;
+  height: clamp(17px, 3vh, 26px);
+  display: grid;
+  place-items: center;
+}
+.reel-notches button:before {
+  content: "";
+  width: 12px;
+  height: 3px;
+  border-radius: 3px;
+  background: #ffffff57;
+  transition:
+    width 0.36s,
+    background 0.3s;
+}
+.reel-notches button:is(:hover, [aria-current="true"]):before {
+  background: #fff;
+  width: 21px;
+}
+.reel-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 24px 0 34px;
+}
+.reel-caption .proof-copy {
+  max-width: 70ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reel-caption .proof-copy .mono {
+  margin: 0 0 11px;
+  letter-spacing: 0.08em;
+}
+.portfolio .reel-caption h3 {
+  font-size: clamp(21px, 2.4vw, 34px);
+  margin: 0;
+}
+.reel-caption .proof-copy p:not(.mono) {
+  color: #cccac4;
+  margin: 9px 0 0;
+}
+.reel-caption .archive-controls {
+  margin: 0;
+  min-width: min(25%, 280px);
+}
+.reel-caption .archive-controls span:last-child {
+  height: 1px;
+}
+@media (max-width: 720px) {
+  .award-reel {
+    height: clamp(345px, 110vw, 60svh);
+  }
+  .reel-window {
+    left: 6%;
+    width: 90%;
+    top: calc(65% + var(--drift, 0) * 38% - var(--expand, 0) * 46%);
+    height: 14cqw;
+  }
+  .reel-window span {
+    font-size: clamp(12px, 12cqw, 15vw);
+  }
+  .reel-number {
+    top: 13%;
+    width: 16%;
+    text-align: right;
+  }
+  .reel-notches {
+    right: 0;
+  }
+  .archive .reel-notches button {
+    width: 28px;
+    height: 22px;
+  }
+  .reel-notches button:before {
+    width: 7px;
+  }
+  .reel-notches button[aria-current="true"]:before {
+    width: 13px;
+  }
+  .archive button.reel-target {
+    inset: 15% 10% 20% 5%;
+  }
+  .reel-caption {
+    display: grid;
+    gap: 20px;
+  }
+  .reel-caption .archive-controls {
+    width: 100%;
+  }
+  .reel-target span {
+    opacity: 1;
+    width: 34px;
+    height: 34px;
+    transform: none;
+  }
+}
+@media print {
+  .award-reel {
+    height: 280px;
+  }
+  .reel-target,
+  .reel-notches {
+    display: none;
+  }
+}

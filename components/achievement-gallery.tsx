@@ -8,12 +8,11 @@ import {
   ArrowRight,
   Search,
   X,
-  Maximize2,
   Award,
   Check,
 } from "lucide-react";
 import type { Entry } from "@/lib/content";
-import ParticleField from "./particle-field";
+import AwardReel from "./award-reel";
 import { issuerOf, issuerNames, type Issuer } from "@/lib/issuer";
 import { IssuerCover, IssuerMark } from "./issuer-art";
 
@@ -213,13 +212,16 @@ export function AboutCredentials({ entries, settings, open }: Props) {
   );
 }
 
-export default function AchievementGallery({ entries, settings, open }: Props) {
+export default function AchievementGallery({
+  entries,
+  settings,
+  open,
+  viewing,
+}: Props & { viewing: boolean }) {
   const [filter, setFilter] = useState("");
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const [limit, setLimit] = useState(6);
-  const touch = useRef<[number, number] | null>(null);
-  const swiped = useRef(false);
   const options = Array.from(
     new Set(entries.map((item) => item.awardType || "Award")),
   );
@@ -303,59 +305,36 @@ export default function AchievementGallery({ entries, settings, open }: Props) {
       ) : (
         <>
           <div
-            className="proof-stage"
+            className="reel-stage"
             data-issuer={issuerOf(item)}
             ref={stage}
             tabIndex={0}
             role="region"
             aria-label="Featured award"
             onKeyDown={(e) => {
-              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              if (results.length < 2) return;
+              if (
+                ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
+                  e.key,
+                )
+              ) {
                 e.preventDefault();
-                select(e.key === "ArrowRight" ? 1 : -1);
+                select(
+                  e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1,
+                );
               }
             }}
           >
-            {settings.motion === "on" && settings.galleryParticles === "on" && (
-              <ParticleField key={issuerOf(item)} active={item.id} />
-            )}
-            <div className="proof-exhibit" key={item.id}>
-              <div className="proof-orbits" aria-hidden>
-                <i />
-                <i />
-                <i />
-              </div>
-              <button
-                className="proof-object"
-                data-tilt
-                aria-label={"Open " + item.title}
-                onPointerDown={() => {
-                  swiped.current = false;
-                }}
-                onTouchStart={(e) => {
-                  touch.current = [e.touches[0].clientX, e.touches[0].clientY];
-                }}
-                onTouchEnd={(e) => {
-                  if (!touch.current) return;
-                  const dx = e.changedTouches[0].clientX - touch.current[0],
-                    dy = e.changedTouches[0].clientY - touch.current[1];
-                  touch.current = null;
-                  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-                    swiped.current = true;
-                    select(dx > 0 ? -1 : 1);
-                  }
-                }}
-                onClick={(e) => {
-                  if (!swiped.current || !e.detail) open(item);
-                }}
-              >
-                <Artwork item={item} />
-                <span className="proof-expand">
-                  <Maximize2 size={18} />
-                </span>
-              </button>
-            </div>
-            <div className="proof-info">
+            <AwardReel
+              viewing={viewing}
+              items={results}
+              active={position}
+              settings={settings}
+              select={select}
+              open={open}
+              fallback={<Artwork item={item} key={item.id} />}
+            />
+            <div className="reel-caption">
               <div
                 className="proof-copy"
                 key={item.id}
@@ -371,7 +350,7 @@ export default function AchievementGallery({ entries, settings, open }: Props) {
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
                 <button className="proof-details" onClick={() => open(item)}>
-                  {item.attachments?.length
+                  {item.album?.length || item.attachments?.length
                     ? "View gallery"
                     : item.media
                       ? "View evidence"

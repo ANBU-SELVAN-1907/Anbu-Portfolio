@@ -10,6 +10,7 @@ export const editorialSettings = {
   introFinal: "This is Anbu Selvan.",
   introFrames: originalHeroFrames.join("\n"),
   visualTheme: "editorial",
+  chapterPalette: "travertine",
   liveBackground: "on",
   galleryTitle: "Awards & honors.",
   galleryNote: "Hackathon wins, prizes and recognition.",
@@ -340,6 +341,10 @@ export function normalizeContent(c: Content): Content {
     },
     settings: {
       ...editorialSettings,
+      ...(c.settings.visualTheme && c.settings.visualTheme !== "editorial" ||
+        ["paperColor", "inkColor", "oliveColor", "journeyColor", "labColor", "galleryColor"].some(
+          k => c.settings[k] && c.settings[k] !== editorialSettings[k as keyof typeof editorialSettings],
+        ) ? {chapterPalette:"custom"} : {}),
       ...c.settings,
       ...Object.fromEntries(
         Object.entries({

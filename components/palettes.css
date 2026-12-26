@@ -1,0 +1,275 @@
+.color-choices {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.color-choices > span {
+  margin-right: 9px;
+  font: 500 10px/1.2 monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.color-choices button {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  min-width: 36px;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  padding: 4px;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+.color-choices button > span {
+  display: block;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #fff4;
+  transition: transform 0.35s;
+}
+.color-choices button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+.color-choices button:hover span {
+  transform: rotate(30deg) scale(1.12);
+}
+.color-choices[data-admin="true"] {
+  margin-top: 15px;
+  justify-content: start;
+  gap: 12px;
+}
+.color-choices[data-admin="true"] button {
+  height: auto;
+  min-height: 80px;
+  min-width: 110px;
+  gap: 5px;
+  border-radius: 8px;
+  background: #00000007;
+  padding: 12px;
+}
+.color-choices[data-admin="true"] button > span {
+  width: 80px;
+  height: 30px;
+  border-radius: 4px;
+}
+.color-choices[data-admin="true"] button:hover span {
+  transform: none;
+}
+@media (max-width: 570px) {
+  .color-choices > span {
+    display: none;
+  }
+  .folio-section .chapter-bar:has(.color-choices) {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+}
+/* Only chapter surfaces receive palette colors. */
+.portfolio[data-palette="travertine"] .folio-section {
+  --paper: #f3eee3;
+  --ink: #242822;
+  --olive: #e1e3d4;
+  --cobalt: #194039;
+  --folio-lab: #111f1d;
+  --archive-paper: #0d1110;
+  --metal: #e1c092;
+  --orange: #a6552c;
+  --night: #151d1a;
+  --shade: #212e28;
+}
+.portfolio[data-palette="oxblood"] .folio-section {
+  --paper: #f1e7de;
+  --ink: #301e23;
+  --olive: #e8d6ce;
+  --cobalt: #551f31;
+  --folio-lab: #23171e;
+  --archive-paper: #130c0f;
+  --metal: #efb3a3;
+  --orange: #9b334c;
+  --night: #201518;
+  --shade: #372229;
+}
+.portfolio[data-palette="nacre"] .folio-section {
+  --paper: #edf2f3;
+  --ink: #182535;
+  --olive: #d5e3e5;
+  --cobalt: #193657;
+  --folio-lab: #111e2e;
+  --archive-paper: #080e17;
+  --metal: #afdaec;
+  --orange: #215d8b;
+  --night: #101a24;
+  --shade: #192c3b;
+}
+.portfolio[data-theme="dark"]:not([data-palette="custom"]) .folio-section {
+  --paper: var(--night);
+  --olive: var(--shade);
+  --ink: #f1eee8;
+  --orange: var(--metal);
+}
+.portfolio:not([data-palette="custom"]) .folio-section {
+  --subtle: color-mix(in srgb, var(--ink) 72%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.portfolio:not([data-palette="custom"])
+  :is(.toolkit-story, .credentials-story, .faq-story, .custom-chapter.paper) {
+  background: var(--paper);
+  color: var(--ink);
+}
+.portfolio:not([data-palette="custom"])
+  :is(.about-story, .builder-story, .quotes-story) {
+  background: var(--olive);
+  color: var(--ink);
+}
+.portfolio:not([data-palette="custom"])
+  :is(.journey-story, .work-story, .contact-story, .gallery-story) {
+  --subtle: #d6d6cd;
+  --line: #ffffff35;
+  --orange: var(--metal);
+  color: #f7f4ef;
+}
+.portfolio:not([data-palette="custom"]) :is(.work-story, .contact-story) {
+  background: var(--folio-lab);
+}
+.portfolio:not([data-palette="custom"]) .journey-story {
+  background: var(--cobalt);
+}
+.portfolio:not([data-palette="custom"])
+  .journey-story
+  :is(
+    .journey-date,
+    .journey-role,
+    .journey-heading > p,
+    .journey-mark,
+    .education-panel .mono
+  ) {
+  color: var(--metal);
+}
+.portfolio:not([data-palette="custom"])
+  .journey-story
+  .journey-entry
+  p:not(.journey-role) {
+  color: #ebe9e5;
+}
+.portfolio:not([data-palette="custom"]) .journey-dot {
+  background: var(--metal);
+}
+.portfolio:not([data-palette="custom"]) .work-story .system-lab {
+  background: color-mix(in srgb, var(--folio-lab) 86%, black);
+}
+.portfolio:not([data-palette="custom"]) .chapter-bar:has(.color-choices) {
+  align-items: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio[data-motion="on"] .folio-section {
+    transition:
+      background-color 0.68s,
+      color 0.4s;
+  }
+  .chapter-arrived .journey-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    width: 1.33em;
+    max-width: 90%;
+    aspect-ratio: 1;
+    font-size: clamp(108px, 12vw, 185px);
+    letter-spacing: normal;
+    line-height: 1;
+    margin: 24px 0;
+  }
+  .chapter-arrived .journey-mark:before,
+  .chapter-arrived .journey-mark:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: repeating-conic-gradient(
+      currentColor 0 0.55deg,
+      transparent 0.55deg 5deg
+    );
+    mask: radial-gradient(closest-side, transparent 91%, black 92%);
+    opacity: 0.68;
+    transform: rotate(calc(var(--travel, 0) * 190deg));
+  }
+  .chapter-arrived .journey-mark:after {
+    inset: 12%;
+    mask: none;
+    background: none;
+    border: 1px solid;
+    border-inline-color: transparent;
+    transform: rotate(calc(var(--travel, 0) * -270deg));
+    transition: inset 0.56s var(--glide);
+  }
+  .chapter-arrived .journey-mark:hover:after {
+    inset: 4%;
+  }
+  .chapter-arrived .about-symbol > div {
+    transform: rotateY(calc(var(--travel, 0) * 130deg - 51deg));
+    transition: scale 0.55s var(--glide);
+  }
+  .chapter-arrived .about-symbol:hover > div {
+    scale: 1.16;
+  }
+  .chapter-arrived .builder-glyph {
+    position: relative;
+    isolation: isolate;
+  }
+  .chapter-arrived .builder-glyph:before,
+  .chapter-arrived .builder-glyph:after {
+    content: "";
+    position: absolute;
+    inset: 1%;
+    border: 1px solid currentColor;
+    opacity: 0.24;
+    z-index: -1;
+    transform-origin: 15% 85%;
+    transform: rotate(calc(var(--travel, 0.5) * -14deg));
+    transition: scale 0.45s var(--glide);
+  }
+  .chapter-arrived .builder-glyph:after {
+    transform: rotate(calc(var(--travel, 0.5) * -26deg));
+    opacity: 0.15;
+  }
+  .chapter-arrived .builder-glyph:hover:after,
+  .chapter-arrived .builder-glyph:hover:before {
+    scale: 0.9;
+  }
+  .chapter-arrived .toolkit-row summary {
+    position: relative;
+    isolation: isolate;
+  }
+  .chapter-arrived .toolkit-row summary:before {
+    content: "";
+    position: absolute;
+    inset: 0 -8px;
+    background: currentColor;
+    opacity: 0.055;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--glide);
+    z-index: -1;
+  }
+  .chapter-arrived .toolkit-row summary:is(:hover, :focus-visible):before {
+    transform: scaleX(1);
+  }
+}
+@media (max-width: 900px) {
+  .chapter-arrived .journey-mark {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .color-choices button,
+  .color-choices button span {
+    transition: none;
+  }
+}

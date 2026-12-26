@@ -61,6 +61,39 @@ await compile("public-media");
 await compile("validation", { '"./editorial"': '"./editorial.mjs"' });
 const { isPublishedMedia } = await load("public-media");
 const { contentSchema } = await load("validation");
+for (const chapterPalette of ["travertine", "oxblood", "nacre", "custom"]) {
+  const themed = structuredClone(fallback);
+  themed.settings.chapterPalette = chapterPalette;
+  const restored = normalizeContent(contentSchema.parse(themed));
+  assert.equal(restored.settings.chapterPalette, chapterPalette);
+  assert.equal(restored.settings.introFrames, fallback.settings.introFrames);
+}
+const customized = structuredClone(fallback);
+delete customized.settings.chapterPalette;
+customized.settings.labColor = "#123456";
+assert.equal(normalizeContent(customized).settings.chapterPalette, "custom");
+const albums = structuredClone(fallback);
+const photo = { kind: "image", url: "/api/media/photo", caption: "Office" };
+const clip = { kind: "video", url: "/api/media/clip", poster: "/api/media/poster", caption: "" };
+const document = { kind: "pdf", url: "/api/media/document", caption: "Report" };
+albums.albums = { about: [photo], builder: [document] };
+albums.experience[0].album = [clip, document];
+assert.deepEqual(normalizeContent(contentSchema.parse(albums)).experience[0].album, [clip, document]);
+for (const id of ["photo", "clip", "poster", "document"]) assert(isPublishedMedia(albums, id));
+albums.sections.about = false;
+albums.settings.builder = "off";
+albums.experience[0].visible = false;
+for (const id of ["photo", "clip", "poster", "document"]) assert(!isPublishedMedia(albums, id));
+albums.experience[0].visible = true;
+albums.sections.experience = false;
+assert(!isPublishedMedia(albums, "poster"));
+for (const invalid of [[photo, photo], [{ ...clip, poster: "javascript:void(0)" }], [{ ...photo, kind: "audio" }]]) {
+  assert(!contentSchema.safeParse({ ...albums, albums: { contact: invalid } }).success);
+}
+assert(!contentSchema.safeParse({ ...albums, albums: { hero: [photo] } }).success);
+const largeAlbum = Array.from({length: 60}, (_, i) => ({...photo, url: "/api/media/photo-" + i}));
+assert(contentSchema.safeParse({ ...albums, albums: { experience: largeAlbum } }).success);
+assert(!contentSchema.safeParse({ ...albums, albums: { experience: [...largeAlbum, clip] } }).success);
 assert.equal(fallback.gallery.length, 1);
 assert.equal(fallback.gallery[0].awardType, "Hackathon");
 assert.equal(fallback.gallery[0].media, "");

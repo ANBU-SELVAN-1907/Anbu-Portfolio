@@ -16,6 +16,7 @@ import type { Entry } from "@/lib/content";
 import { issuerOf } from "@/lib/issuer";
 import { IssuerMark, IssuerCover } from "./issuer-art";
 import AwardCover from "./award-cover";
+import MediaAlbum from "./media-album";
 import ResumePdfPreview from "./resume-pdf-preview";
 import {
   Dialog,
@@ -26,20 +27,27 @@ import {
 export default function EvidenceViewer({
   entry,
   onClose,
+  ...effects
 }: {
   entry: Entry | null;
   onClose: () => void;
+  motion?: boolean;
+  depth?: boolean;
 }) {
   if (!entry) return null;
-  return <MediaDialog key={entry.id} entry={entry} onClose={onClose} />;
+  return <MediaDialog key={entry.id} entry={entry} onClose={onClose} {...effects} />;
 }
 
 function MediaDialog({
   entry,
   onClose,
+  motion,
+  depth,
 }: {
   entry: Entry;
   onClose: () => void;
+  motion?: boolean;
+  depth?: boolean;
 }) {
   const primary = entry.media || entry.image;
   const issuer = issuerOf(entry);
@@ -303,6 +311,7 @@ function MediaDialog({
                 <ArrowUpRight size={16} />
               </a>
             )}
+            <MediaAlbum items={entry.album} title={entry.title} motion={motion} depth={depth} />
           </aside>
         </div>
       </DialogContent>

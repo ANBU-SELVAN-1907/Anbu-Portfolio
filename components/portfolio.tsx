@@ -39,7 +39,9 @@ import {
 } from "@/components/ui/dialog";
 import { normalizeContent } from "@/lib/editorial";
 import SectionDock from "./section-dock";
-import type { Content, Entry } from "@/lib/content";
+import type { AlbumSection, Content, Entry } from "@/lib/content";
+import MediaAlbum from "./media-album";
+import PalettePicker, { palettes } from "./palette-picker";
 import PortraitStage from "./portrait-stage";
 import SystemLab from "./system-lab";
 import ContactForm from "./contact-form";
@@ -88,23 +90,36 @@ export default function Portfolio({
     (active: boolean) => setIntroActive(active),
     [],
   );
-  const credentialView = certificates.length > 0 && (
+  const albumEffects = { motion: s.motion === "on", depth: s.depthEffects === "on" };
+  const [preferredPalette, choosePalette] = useBrowserPreference("anbu-chapter-palette");
+  const palette = !preview && preferredPalette && Object.hasOwn(palettes, preferredPalette)
+    ? preferredPalette : s.chapterPalette || "custom";
+  const colors = palettes[palette as keyof typeof palettes];
+  const palettePicker = <PalettePicker active={palette} select={(v)=>choosePalette(v === palette ? "" : v)} />;
+  const sectionAlbum = (name: AlbumSection, title: string) =>
+    <MediaAlbum items={c.albums?.[name]} title={title} {...albumEffects} />;
+  const entryAlbum = (x: Entry) =>
+    <MediaAlbum items={x.album} title={x.title} {...albumEffects} />;
+  const showCredentials = !!certificates.length || (c.sections.certifications && !!c.albums?.certifications?.length);
+  const showAwards = !!archive.length || (c.sections.gallery && !!c.albums?.gallery?.length);
+  const credentialView = showCredentials && (
     <section id="credentials" aria-label="Certifications" className={credentialsInAbout?"about-certifications":"folio-section credentials-story"}>
       {!credentialsInAbout && <>
         <div className="chapter-bar"><span>{s.credentialLabel}</span></div>
         <div className="section-title"><h2>{s.credentialTitle}</h2><p>{s.credentialNote}</p></div>
       </>}
-      <AboutCredentials entries={certificates} settings={s} open={setEvidence} />
+      {certificates.length > 0 && <AboutCredentials entries={certificates} settings={s} open={setEvidence} />}
+      {sectionAlbum("certifications", "Certifications")}
     </section>
   );
   const navigation = [
     { id: "home", label: "Intro", show: true },
     { id: "work", label: "Work", show: c.sections.projects },
     { id: "about", label: "About", show: c.sections.about },
-    ...(credentialsInAbout ? [{ id:"credentials", label:"Certs",show:!!certificates.length }] : []),
+    ...(credentialsInAbout ? [{ id:"credentials", label:"Certs",show:showCredentials }] : []),
     {id:"experience",label:"Journey",show:c.sections.experience || c.sections.education},
-    ...(!credentialsInAbout ? [{ id:"credentials", label:"Certs",show:!!certificates.length }] : []),
-    {id:"awards",label:"Awards",show:!!archive.length},
+    ...(!credentialsInAbout ? [{ id:"credentials", label:"Certs",show:showCredentials }] : []),
+    {id:"awards",label:"Awards",show:showAwards},
     { id: "contact", label: "Contact", show: c.sections.contact },
   ].filter((n) => n.show);
   useEffect(() => {
@@ -266,6 +281,7 @@ export default function Portfolio({
       className="portfolio"
       data-theme={theme}
       data-visual={s.visualTheme}
+      data-palette={palette}
       data-background={s.liveBackground}
       data-motion={s.motion}
       data-intro-active={s.introEnabled === "on" && introActive}
@@ -442,7 +458,7 @@ export default function Portfolio({
         <section id="work" className="folio-section work-story">
           <div className="chapter-bar">
             <span>{s.labLabel}</span>
-            <span>SELECT → EXPLORE → UNDERSTAND</span>
+            {!preview && palettePicker}
           </div>
           <div className="section-title v2-reveal">
             <h2>{s.workTitle}</h2>
@@ -470,6 +486,7 @@ export default function Portfolio({
                 </button>
               ))}
           </CollectionSurfer>
+          {sectionAlbum("projects", "Selected work")}
         </section>
       )}
       {c.sections.about && (
@@ -510,6 +527,7 @@ export default function Portfolio({
               </div>
             </div>
           </div>
+          {sectionAlbum("about", "About me")}
           {credentialsInAbout && credentialView}
         </section>
       )}
@@ -548,10 +566,12 @@ export default function Portfolio({
                           ))}
                       </div>
                     </div>
+                    {entryAlbum(x)}
                   </details>
                 );
               })}
           </div>
+          {sectionAlbum("skills", "Skills")}
         </section>
       )}
       {(c.sections.experience || c.sections.education) && (
@@ -603,8 +623,10 @@ export default function Portfolio({
                         Learn more <ArrowUpRight size={16} />
                       </a>
                     )}
+                    {entryAlbum(x)}
                   </article>
                 ))}
+                {c.sections.experience && sectionAlbum("experience", "Experience")}
               {c.sections.education && (
                 <div className="education-panel">
                   <p className="mono">EDUCATION</p>
@@ -629,8 +651,10 @@ export default function Portfolio({
                             </div>
                           </div>
                         )}
+                        {entryAlbum(x)}
                       </article>
                     ))}
+                  {sectionAlbum("education", "Education")}
                 </div>
               )}
             </div>
@@ -638,18 +662,19 @@ export default function Portfolio({
         </section>
       )}
       {!credentialsInAbout && credentialView}
-      {archive.length > 0 && (
-        <section id="awards" className="folio-section gallery-story" style={{"--glow":s.galleryColor} as CSSProperties}>
+      {showAwards && (
+        <section id="awards" className="folio-section gallery-story" style={{"--glow":colors?.highlight || s.galleryColor} as CSSProperties}>
           <span id="gallery" aria-hidden />
           <div className="chapter-bar">
             <span>{s.galleryLabel}</span>
-            <span>{String(archive.length).padStart(2,"0")} / {archive.length===1?"ENTRY":"ENTRIES"}</span>
+            {!preview && palettePicker}
           </div>
           <div className="section-title">
             <h2>{s.galleryTitle}</h2>
             <p>{s.galleryNote}</p>
           </div>
-          <AchievementGallery entries={archive} settings={s} open={setEvidence} />
+          {archive.length > 0 && <AchievementGallery entries={archive} viewing={!!evidence} settings={{...s,galleryColor: colors?.highlight || s.galleryColor}} open={setEvidence} />}
+          {sectionAlbum("gallery", "Awards & honors")}
         </section>
       )}
       {c.sections.customSections &&
@@ -690,6 +715,7 @@ export default function Portfolio({
                   />
                 )}
               </div>
+              {entryAlbum(x)}
             </section>
           ))}
       {s.builder === "on" && (
@@ -718,9 +744,10 @@ export default function Portfolio({
               <span>CV / 01</span>
             </div>
           </div>
+          {sectionAlbum("builder", "Résumé studio")}
         </section>
       )}
-      {c.sections.testimonials && c.testimonials.some((x) => x.visible) && (
+      {c.sections.testimonials && (c.testimonials.some((x) => x.visible) || !!c.albums?.testimonials?.length) && (
         <section className="folio-section quotes-story">
           <div className="chapter-bar">
             <span>FROM COLLABORATORS</span>
@@ -733,15 +760,17 @@ export default function Portfolio({
                 <cite>
                   {x.title} / {x.subtitle}
                 </cite>
+                {entryAlbum(x)}
               </blockquote>
             ))}
+          {sectionAlbum("testimonials", "Collaborators")}
         </section>
       )}
-      {c.sections.faq && c.faq?.some((x) => x.visible) && (
+      {c.sections.faq && (c.faq?.some((x) => x.visible) || !!c.albums?.faq?.length) && (
         <section className="folio-section faq-story">
           <h2>{s.faqTitle}</h2>
           <div>
-            {c.faq
+            {(c.faq ?? [])
               .filter((x) => x.visible)
               .map((x) => (
                 <details key={x.id}>
@@ -750,8 +779,10 @@ export default function Portfolio({
                     <Plus size={20} />
                   </summary>
                   <p>{x.description}</p>
+                  {entryAlbum(x)}
                 </details>
               ))}
+            {sectionAlbum("faq", "Questions & answers")}
           </div>
         </section>
       )}
@@ -803,6 +834,7 @@ export default function Portfolio({
             </div>
             <ContactForm preview={preview} />
           </div>
+          {sectionAlbum("contact", "Contact")}
         </section>
       )}
       <footer className="folio-footer">
@@ -875,7 +907,7 @@ export default function Portfolio({
             </button>
           </div>
         )}
-      <EvidenceViewer entry={evidence} onClose={() => setEvidence(null)} />
+      <EvidenceViewer entry={evidence} {...albumEffects} onClose={() => setEvidence(null)} />
       <Dialog open={search} onOpenChange={setSearch}>
         <DialogContent className="folio-search">
           <DialogTitle>
@@ -927,6 +959,7 @@ export default function Portfolio({
         <DialogContent className="folio-case">
           <DialogTitle>{selected?.title}</DialogTitle>
           <DialogDescription>{selected?.description}</DialogDescription>
+          {selected && entryAlbum(selected)}
           {selected?.image && (
             <Image
               unoptimized

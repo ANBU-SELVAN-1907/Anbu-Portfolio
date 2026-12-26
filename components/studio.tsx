@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useEffectEvent, useState, useRef } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -54,6 +54,9 @@ import {
 } from "lucide-react";
 import StoragePanel from "./storage-panel";
 import EvidenceEditor from "./evidence-editor";
+import AlbumEditor, { albumAccept } from "./album-editor";
+import PalettePicker from "./palette-picker";
+import type { AlbumSection, Entry } from "@/lib/content";
 import { MAX_MEDIA_BYTES, MEDIA_ACCEPT, mediaType } from "@/lib/media";
 import { entry, type Content } from "@/lib/content";
 import { contentSchema } from "@/lib/validation";
@@ -338,7 +341,7 @@ export default function Studio({ email }: { email: string }) {
       description: string;
       run: () => void;
     } | null>(null),
-    [picker, setPicker] = useState<((url: string) => void) | null>(null);
+    [picker, setPicker] = useState<((url: string, type: string) => void) | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const backupRef = useRef<HTMLInputElement>(null);
   const resumeUploadRef = useRef<HTMLInputElement>(null);
@@ -541,7 +544,17 @@ export default function Studio({ email }: { email: string }) {
       );
     }
   }
-  async function upload(file: File, purpose = "media") {
+  async function refreshMedia() {
+    try {
+      const refresh = await fetch("/api/admin");
+      if (!refresh.ok) throw Error();
+      const fresh = (await refresh.json()) as State;
+      setData((d) => (d ? { ...d, media: fresh.media } : d));
+    } catch {
+      toast.message("Your files were uploaded. Reload the library after saving your draft.");
+    }
+  }
+  async function upload(file: File, purpose = "media", batch = false) {
     if (file.size > MAX_MEDIA_BYTES)
       throw Error(
         "Choose an original file up to 100 MiB. Files are stored without compression.",
@@ -551,7 +564,7 @@ export default function Studio({ email }: { email: string }) {
       throw Error(
         "Unsupported file type. Choose a supported image, video, audio, document or data file.",
       );
-    toast.message("Preparing original file…");
+    if (!batch) toast.message("Preparing original file…");
     const digest = await crypto.subtle.digest(
       "SHA-256",
       await file.arrayBuffer(),
@@ -586,7 +599,7 @@ export default function Studio({ email }: { email: string }) {
       throw Error(
         "R2 upload failed. Check your bucket CORS settings and retry.",
       );
-    toast.message("Verifying original bytes…");
+    if (!batch) toast.message("Verifying original bytes…");
     const r = await fetch("/api/media/upload", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -594,12 +607,10 @@ export default function Studio({ email }: { email: string }) {
     });
     const b = await r.json();
     if (!r.ok) throw Error(b.error);
-    const refresh = await fetch("/api/admin");
-    if (refresh.ok) {
-      const fresh = (await refresh.json()) as State;
-      setData((d) => (d ? { ...d, media: fresh.media } : d));
+    if (!batch) {
+      await refreshMedia();
+      toast.success("File uploaded");
     }
-    toast.success("File uploaded");
     return b.url;
   }
   function field(key: string, value: string, onChange: (v: string) => void) {
@@ -759,9 +770,41 @@ export default function Studio({ email }: { email: string }) {
       </label>
     );
   }
+  // Uploads may finish after another edit or tab change. Keep the current draft.
+  const editor = useRef<{draft: Content | null; change: typeof change} | null>(null);
+  useLayoutEffect(() => { editor.current = { draft, change }; });
+  function albumEditor(target: {section: AlbumSection; label:string} | {collection:Collection; item:Entry}) {
+    if (!draft) return null;
+    const section = "section" in target;
+    const label = section ? target.label + " gallery" : "Entry gallery";
+    return <AlbumEditor
+      title={section ? target.label : target.item.title}
+      label={label}
+      items={section ? draft.albums?.[target.section] : target.item.album}
+      busy={busy} act={act} upload={file=>upload(file,"media",true)}
+      refresh={refreshMedia}
+      choose={(poster,accept)=>{
+        setPickerKind(poster ? "image" : "album");
+        setPicker(()=>accept);
+      }}
+      update={(album)=>{
+        const state = editor.current;
+        if (!state?.draft) return;
+        const current = state.draft;
+        if ("section" in target) {
+          state.change({...current,albums:{...current.albums,[target.section]:album}});
+        } else {
+          const entries = current[target.collection] ?? [];
+          if(!entries.some(x=>x.id===target.item.id)) return;
+          state.change({...current,[target.collection]:entries.map(x=>x.id===target.item.id?{...x,album}:x)});
+        }
+      }}
+    />;
+  }
   const collection = (name: Collection) =>
     draft && (
       <>
+        {name !== "customSections" && albumEditor({section:name,label:"Section"})}
         {(name === "gallery" || name === "certifications") && (
           <p className="muted">
             {name === "gallery"
@@ -942,6 +985,7 @@ export default function Studio({ email }: { email: string }) {
                         }),
                       ),
                     )}
+                  {albumEditor({collection:name,item:x})}
                   {(name === "gallery" || name === "certifications") && (
                     <EvidenceEditor
                       key={x.id}
@@ -1352,6 +1396,8 @@ export default function Studio({ email }: { email: string }) {
             </TabsContent>
             <TabsContent value="profile">
               <div className="studio-card">
+                {albumEditor({section:"about",label:"About me"})}
+                {albumEditor({section:"contact",label:"Contact"})}
                 <p className="muted">
                   Your name, story, contact details, and first impression.
                 </p>
@@ -1371,6 +1417,7 @@ export default function Studio({ email }: { email: string }) {
             </TabsContent>
             <TabsContent value="resume">
               <div className="studio-card">
+                {albumEditor({section:"builder",label:"Résumé studio"})}
                 <h3>Your downloadable resume</h3>
                 {field("resume", draft.profile.resume, (value) =>
                   change({
@@ -1406,7 +1453,12 @@ export default function Studio({ email }: { email: string }) {
             ))}
             <TabsContent value="settings">
               <div className="studio-card">
-                <h3>Three visual directions</h3>
+                <h3>Section colors</h3>
+                <p>Choose the default palette after the introduction. Visitors can switch colors on their own device. Choose Custom to use the individual colors below.</p>
+                <PalettePicker admin active={draft.settings.chapterPalette || "custom"} select={(chapterPalette)=>change({...draft,settings:{...draft.settings, chapterPalette}})} />
+              </div>
+              <div className="studio-card">
+                <h3>Base theme</h3>
                 <p>
                   Choose a theme, then fine-tune its colors below. Save and
                   publish to apply it.
@@ -1427,6 +1479,7 @@ export default function Studio({ email }: { email: string }) {
                               ),
                             ),
                             visualTheme: id,
+                            chapterPalette: "custom",
                           },
                         })
                       }
@@ -1489,7 +1542,7 @@ export default function Studio({ email }: { email: string }) {
               <div className="studio-card">
                 <h3>Brand & search</h3>
                 <div className="fields">
-                  {Object.entries(draft.settings).map(([k, v]) =>
+                  {Object.entries(draft.settings).filter(([key])=>key!=="chapterPalette").map(([k, v]) =>
                     [
                       "motion",
                       "analytics",
@@ -1522,7 +1575,7 @@ export default function Studio({ email }: { email: string }) {
                       field(k, v, (value) =>
                         change({
                           ...draft,
-                          settings: { ...draft.settings, [k]: value },
+                          settings: { ...draft.settings, ...(["paperColor","inkColor","oliveColor","journeyColor","labColor","galleryColor"].includes(k) ? {chapterPalette:"custom"} : {}), [k]: value },
                         }),
                       )
                     ),
@@ -1798,7 +1851,7 @@ export default function Studio({ email }: { email: string }) {
               ? "Choose a resume PDF"
               : pickerKind === "proof"
                 ? "Choose supporting proof"
-                : "Choose an image"}
+                : pickerKind === "album" ? "Choose a gallery file" : "Choose an image"}
           </DialogTitle>
           <DialogDescription>
             Select an uploaded file, or upload one now.
@@ -1810,18 +1863,21 @@ export default function Studio({ email }: { email: string }) {
                 ? ".pdf,application/pdf"
                 : pickerKind === "proof"
                   ? MEDIA_ACCEPT
-                  : "image/png,image/jpeg,image/webp"
+                  : pickerKind === "album" ? albumAccept : "image/png,image/jpeg,image/webp"
             }
             disabled={busy}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f)
                 act(async () => {
+                  const type = mediaType(f.name,f.type);
+                  if ((pickerKind === "album" && !albumAccept.split(",").includes(type)) ||
+                      (pickerKind === "image" && !type.startsWith("image/"))) throw Error("Select a supported file.");
                   const url = await upload(
                     f,
                     pickerKind === "resume" ? "resume" : "media",
                   );
-                  picker?.(url);
+                  picker?.(url,type);
                   setPicker(null);
                 });
             }}
@@ -1831,13 +1887,14 @@ export default function Studio({ email }: { email: string }) {
               .filter((m) =>
                 pickerKind === "resume"
                   ? m.type === "application/pdf"
+                  : pickerKind === "album" ? albumAccept.split(",").includes(m.type)
                   : pickerKind === "proof" || m.type.startsWith("image/"),
               )
               .map((m) => (
                 <button
                   key={m.id}
                   onClick={() => {
-                    picker?.("/api/media/" + m.id);
+                    picker?.("/api/media/" + m.id,m.type);
                     setPicker(null);
                   }}
                 >

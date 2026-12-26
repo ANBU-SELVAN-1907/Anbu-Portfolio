@@ -1,4 +1,14 @@
+export type AlbumItem = {
+  url: string;
+  caption: string;
+  kind: "image" | "video" | "pdf";
+  poster?: string;
+};
+export type AlbumSection =
+  | "about" | "projects" | "skills" | "experience" | "education"
+  | "certifications" | "gallery" | "testimonials" | "faq" | "contact" | "builder";
 export type Entry = {
+  album?: AlbumItem[];
   id: string;
   title: string;
   subtitle: string;
@@ -29,6 +39,7 @@ export type Entry = {
   }[];
 };
 export type Content = {
+  albums?: Partial<Record<AlbumSection, AlbumItem[]>>;
   spotlightVersion?: 1 | 2;
   profile: Record<string, string>;
   sections: Record<string, boolean>;
