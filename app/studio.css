@@ -300,9 +300,6 @@
 .studio .studio-nav svg {
   flex-shrink: 0;
 }
-.studio .studio-nav {
-  scrollbar-color: #a8b59d transparent;
-}
 @media (max-width: 700px) {
   .studio .analytics-extra {
     grid-template-columns: 1fr;

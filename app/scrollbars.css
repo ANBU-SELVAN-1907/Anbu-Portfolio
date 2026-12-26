@@ -1,0 +1,85 @@
+/* Native scrolling keeps keyboard, wheel, scroll snap and touch behavior intact. */
+@media screen and (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :root {
+    --scroll-track: #101419;
+    --scroll-ink: #d6dcd9;
+  }
+  :root:has(.portfolio[data-palette="travertine"]) {
+    --scroll-track: #101815;
+    --scroll-ink: #e1c092;
+  }
+  :root:has(.portfolio[data-palette="oxblood"]) {
+    --scroll-track: #1d1317;
+    --scroll-ink: #efb3a3;
+  }
+  :root:has(.portfolio[data-palette="nacre"]) {
+    --scroll-track: #101a24;
+    --scroll-ink: #afdaec;
+  }
+  :root:has(.studio) {
+    --scroll-track: #f0f0ea;
+    --scroll-ink: #354e2b;
+  }
+  :root:has(.resume-app) {
+    --scroll-track: #f3f5f8;
+    --scroll-ink: #334d70;
+  }
+  /* Inner rails blend into each panel, including portalled dialogs. */
+  body {
+    --scroll-track: transparent;
+    --scroll-ink: currentColor;
+  }
+  :is(.collection-rail, .archive-filters, .lab-selector, .lab-tabs) {
+    --scroll-ink: var(--metal, #ced8d0);
+  }
+  :is(.album-view, .evidence-dialog, .ai-panel, .folio-search, .folio-case) {
+    --scroll-ink: #d2d8d9;
+  }
+
+  /* Keep the standard properties at auto on engines with rounded native thumbs. */
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+      background: var(--scroll-track);
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    ::-webkit-scrollbar-thumb {
+      min-height: 36px;
+      min-width: 36px;
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-color: color-mix(in srgb, var(--scroll-ink) 58%, transparent);
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      border-width: 2px;
+      background-color: color-mix(in srgb, var(--scroll-ink) 82%, transparent);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: var(--scroll-ink);
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    :where(html, body, body *) {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--scroll-ink) 65%, transparent)
+        var(--scroll-track);
+    }
+  }
+  [data-slot="scroll-area-thumb"] {
+    background-color: color-mix(in srgb, currentColor 58%, transparent);
+  }
+  [data-slot="scroll-area-thumb"]:is(:hover, :active) {
+    background-color: currentColor;
+  }
+}

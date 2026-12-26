@@ -1380,8 +1380,6 @@
   gap: 18px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: #728760 transparent;
   padding-bottom: 18px;
 }
 .project-index-card {
@@ -1469,12 +1467,6 @@
   .folio-footer .folio-wordmark span {
     font-size: 9px;
   }
-}
-.lab-selector {
-  scrollbar-width: none;
-}
-.lab-selector::-webkit-scrollbar {
-  display: none;
 }
 .folio-case h2,
 .folio-search h2,

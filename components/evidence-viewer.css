@@ -10,7 +10,6 @@
   gap: 8px;
   overflow-x: auto;
   padding: 10px 0 3px;
-  scrollbar-width: thin;
 }
 .file-strip button {
   position: relative;

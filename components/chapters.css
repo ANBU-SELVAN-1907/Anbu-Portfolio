@@ -318,8 +318,6 @@
   overflow-x: auto;
   gap: 5px;
   padding: 5px 0;
-  scrollbar-width: thin;
-  scrollbar-color: #506377 transparent;
 }
 .archive button {
   background: none;
